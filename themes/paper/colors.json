@@ -1,0 +1,16 @@
+{
+  "background": "#f6f4ee",
+  "background_raised": "#ffffff",
+  "background_hover": "#eae6db",
+  "background_selected": "#e2dccd",
+  "foreground": "#35322b",
+  "foreground_strong": "#14130f",
+  "foreground_muted": "#66604f",
+  "border": "#cdc7b8",
+  "accent": "#8a4210",
+  "danger": "#a3281c",
+  "focus": "#8a4210",
+  "top_bar_background": "#ece8de",
+  "status_bar_background": "#ece8de",
+  "tab_active_background": "#f6f4ee"
+}

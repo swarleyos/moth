@@ -1,0 +1,18 @@
+{
+  "black": "#14130f",
+  "red": "#a3281c",
+  "green": "#4b6b16",
+  "yellow": "#7a5500",
+  "blue": "#23568c",
+  "magenta": "#87366f",
+  "cyan": "#12665b",
+  "white": "#8f8875",
+  "bright_black": "#66604f",
+  "bright_red": "#bf3a2b",
+  "bright_green": "#587d1c",
+  "bright_yellow": "#8f6500",
+  "bright_blue": "#2f6cab",
+  "bright_magenta": "#9f4785",
+  "bright_cyan": "#1b7a6d",
+  "bright_white": "#35322b"
+}

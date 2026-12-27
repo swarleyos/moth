@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libasound2-dev build-essential libxdo-dev libssl-dev librsvg2-dev
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run app:build
+      - run: cargo fmt --check
+        working-directory: src-tauri
+      - run: cargo clippy --all-targets --locked -- -D warnings
+        working-directory: src-tauri
+      - run: cargo test --locked
+        working-directory: src-tauri
+      - name: Get the official addons
+        if: runner.os == 'Windows'
+        run: git clone --depth 1 https://github.com/swarleyos/moth-addons ../moth-addons
+      - name: Smoke test
+        if: runner.os == 'Windows'
+        run: npm run test:smoke -- --clipboard

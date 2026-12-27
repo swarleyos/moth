@@ -1,0 +1,45 @@
+fn main() {
+    // Declaring the commands makes Tauri deny each one unless a capability file
+    // allows it. Without this, every command is open to every local webview.
+    let manifest = tauri_build::AppManifest::new().commands(&[
+        "config_load",
+        "config_set",
+        "keybinds_set",
+        "layout_reset",
+        "workspace_save",
+        "workspace_open",
+        "workspace_remove",
+        "profile_create",
+        "profile_switch",
+        "profile_remove",
+        "theme_copy",
+        "theme_save",
+        "theme_remove",
+        "theme_import",
+        "theme_export",
+        "terminal_open",
+        "terminal_write",
+        "terminal_resize",
+        "terminal_acknowledge",
+        "terminal_close",
+        "clipboard_read",
+        "clipboard_write",
+        "addons_listen",
+        "addon_install",
+        "addon_install_listed",
+        "addon_directory",
+        "addon_directory_refresh",
+        "addon_remove",
+        "addon_set_enabled",
+        "addon_set_permission",
+        "addon_set_setting",
+        "addon_run_command",
+        "addon_open_tab",
+        "addon_close_tab",
+        "addon_act",
+        "addons_set_shortcuts",
+        "quit",
+    ]);
+    tauri_build::try_build(tauri_build::Attributes::new().app_manifest(manifest))
+        .expect("failed to run the Tauri build script");
+}

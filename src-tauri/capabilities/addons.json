@@ -1,0 +1,24 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "addons",
+  "description": "Managing addons and passing on what the user does in their tabs. Addon code itself has no window and no capabilities.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "allow-addons-listen",
+    "allow-addon-install",
+    "allow-addon-install-listed",
+    "allow-addon-directory",
+    "allow-addon-directory-refresh",
+    "allow-addon-remove",
+    "allow-addon-set-enabled",
+    "allow-addon-set-permission",
+    "allow-addon-set-setting",
+    "allow-addon-run-command",
+    "allow-addon-open-tab",
+    "allow-addon-close-tab",
+    "allow-addon-act",
+    "allow-addons-set-shortcuts"
+  ]
+}

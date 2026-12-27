@@ -1,0 +1,17 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "terminal",
+  "description": "Starting shells and using the clipboard. Never give this to a window that runs addon code.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "allow-terminal-open",
+    "allow-terminal-write",
+    "allow-terminal-resize",
+    "allow-terminal-acknowledge",
+    "allow-terminal-close",
+    "allow-clipboard-read",
+    "allow-clipboard-write"
+  ]
+}

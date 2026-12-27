@@ -1,0 +1,18 @@
+{
+  "black": "#2e2a1f",
+  "red": "#e07a5f",
+  "green": "#9bb068",
+  "yellow": "#d9a441",
+  "blue": "#7fa3c7",
+  "magenta": "#c08bb0",
+  "cyan": "#7fb5a8",
+  "white": "#ddd6c4",
+  "bright_black": "#857e6b",
+  "bright_red": "#f09a82",
+  "bright_green": "#b9cd86",
+  "bright_yellow": "#f0c169",
+  "bright_blue": "#a1c1e0",
+  "bright_magenta": "#d9a8ca",
+  "bright_cyan": "#9fd1c5",
+  "bright_white": "#f4eedd"
+}

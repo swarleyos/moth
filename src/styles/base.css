@@ -1,0 +1,94 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: var(--line-height);
+  overflow: hidden;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--foreground-strong);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+h2 {
+  color: var(--accent);
+}
+
+ul {
+  list-style: none;
+}
+
+button,
+input,
+select {
+  background: var(--background-raised);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--border-radius);
+  color: inherit;
+  font: inherit;
+  padding: var(--space-1) var(--space-2);
+}
+
+button:hover:not(:disabled) {
+  background: var(--background-hover);
+}
+
+button:disabled {
+  color: var(--foreground-muted);
+  opacity: 0.5;
+}
+
+input[type="checkbox"] {
+  accent-color: var(--accent);
+  height: 1rem;
+  margin: 0;
+  width: 1rem;
+}
+
+:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: calc(-1 * var(--focus-width));
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--background);
+}
+
+.muted {
+  color: var(--foreground-muted);
+}
+
+.selectable {
+  overflow-wrap: anywhere;
+  user-select: text;
+}

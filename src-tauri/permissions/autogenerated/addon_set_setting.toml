@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-addon-set-setting"
+description = "Enables the addon_set_setting command without any pre-configured scope."
+commands.allow = ["addon_set_setting"]
+
+[[permission]]
+identifier = "deny-addon-set-setting"
+description = "Denies the addon_set_setting command without any pre-configured scope."
+commands.deny = ["addon_set_setting"]

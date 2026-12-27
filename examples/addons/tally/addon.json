@@ -1,0 +1,34 @@
+{
+  "id": "tally",
+  "name": "Tally",
+  "version": "1.0.0",
+  "author": "MOTH",
+  "description": "Counts things. An example that uses every part of the addon API.",
+  "api_version": "1",
+  "minimum_moth_version": "0.1.0",
+  "entry": "main.js",
+  "permissions": ["notifications", "clipboard.read", "clipboard.write"],
+  "dependencies": [],
+  "tabs": [{ "id": "main", "title": "Tally" }],
+  "commands": [
+    { "id": "open", "title": "Open" },
+    { "id": "count-all", "title": "Add to every tally" },
+    { "id": "copy", "title": "Copy as text" }
+  ],
+  "keybinds": [{ "command": "count-all", "keys": ["Ctrl+Alt+A"] }],
+  "settings": [
+    { "key": "step", "label": "Count by", "type": "number", "default": 1, "min": 1, "max": 100 },
+    { "key": "show_total", "label": "Show the total", "type": "toggle", "default": true },
+    {
+      "key": "order",
+      "label": "Order",
+      "type": "choice",
+      "default": "added",
+      "options": [
+        { "value": "added", "label": "As added" },
+        { "value": "count", "label": "Highest first" }
+      ]
+    },
+    { "key": "unit", "label": "Unit", "type": "text", "default": "" }
+  ]
+}

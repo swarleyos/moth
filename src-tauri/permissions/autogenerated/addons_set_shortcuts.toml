@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-addons-set-shortcuts"
+description = "Enables the addons_set_shortcuts command without any pre-configured scope."
+commands.allow = ["addons_set_shortcuts"]
+
+[[permission]]
+identifier = "deny-addons-set-shortcuts"
+description = "Denies the addons_set_shortcuts command without any pre-configured scope."
+commands.deny = ["addons_set_shortcuts"]

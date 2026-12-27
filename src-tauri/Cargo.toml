@@ -1,0 +1,52 @@
+[package]
+name = "moth"
+version = "0.7.0"
+description = "A modular, keyboard-first desktop environment"
+edition = "2024"
+rust-version = "1.92"
+default-run = "moth"
+
+[lib]
+name = "moth_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "=2.8.1", features = [] }
+
+[dependencies]
+anyhow = "=1.0.105"
+arboard = { version = "=3.7.0", default-features = false, features = ["wayland-data-control"] }
+ed25519-dalek = "=3.0.0"
+getrandom = "=0.4.4"
+global-hotkey = "=0.11.0"
+lofty = "=0.26.0"
+portable-pty = "=0.9.0"
+rodio = { version = "=0.23.0", default-features = false, features = ["playback", "flac", "mp3", "mp4", "vorbis", "wav"] }
+rquickjs = "=0.15.0"
+semver = { version = "=1.0.28", features = ["serde"] }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+sha2 = "=0.11.3"
+tauri = { version = "=2.13.1", features = [] }
+tempfile = "=3.27.0"
+thiserror = "=2.0.24"
+toml_edit = { version = "=0.25.22", features = ["serde"] }
+tracing = "=0.1.45"
+tracing-appender = "=0.2.6"
+tracing-subscriber = "=0.3.24"
+zip = { version = "=9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[target."cfg(windows)".dependencies]
+windows-sys = { version = "=0.61.2", features = [
+    "Win32_Foundation",
+    "Win32_System_Console",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+]  }
+windows = { version = "=0.62.2", features = [
+    "Win32_System_Com",
+    "Win32_System_Registry",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_WindowsAndMessaging",
+] }
+windows-version = "=0.1.7"
