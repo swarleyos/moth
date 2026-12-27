@@ -18,8 +18,8 @@ function Test-Start {
     $process = Start-Process $exe -PassThru
     try {
         foreach ($i in 1..120) {
-            $log = Get-Content "$env:MOTH_HOME\logs\*" -Raw -ErrorAction SilentlyContinue
-            if ("$log" -match 'configuration loaded') { return }
+            $logs = Get-ChildItem "$env:MOTH_HOME\logs" -File -ErrorAction SilentlyContinue
+            if ($logs | Select-String 'configuration loaded' -Quiet) { return }
             if ($process.HasExited) { throw "MOTH ended with $($process.ExitCode)" }
             Start-Sleep -Milliseconds 500
         }

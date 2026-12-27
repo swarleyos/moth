@@ -17,6 +17,8 @@ export const options = values;
 const EXE = resolve(values.exe ?? "src-tauri/target/release/moth.exe");
 const PORT = Number(values.port);
 const TIMEOUT_MS = 10_000;
+/** The first start on a computer can take long. */
+const START_MS = 30_000;
 export const home = mkdtempSync(join(tmpdir(), "moth-smoke-"));
 export const configFile = (name) => join(home, "config", name);
 export const readConfig = (name) => readFileSync(configFile(name), "utf8");
@@ -75,7 +77,7 @@ export async function launch({ untouched = false } = {}) {
   running = child;
   // Connect only once MOTH says its interface has loaded, so that the debugger
   // cannot disturb the first page load and a slow start is really MOTH's own.
-  await until("MOTH to log that its interface loaded", () => loadsLogged() > loadsBefore);
+  await until("MOTH to log that its interface loaded", () => loadsLogged() > loadsBefore, START_MS);
   const page = await until("the MOTH page", async () => {
     const pages = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
     return pages.find((target) => target.type === "page" && target.url.includes("tauri.localhost"));
