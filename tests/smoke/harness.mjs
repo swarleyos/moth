@@ -11,11 +11,12 @@ const { values } = parseArgs({
   options: {
     clipboard: { type: "boolean", default: false },
     input: { type: "boolean", default: false },
-    shots: { type: "string" }, port: { type: "string", default: "9377" }, exe: { type: "string" } },
+    shots: { type: "string" },
+    exe: { type: "string" },
+  },
 });
 export const options = values;
 const EXE = resolve(values.exe ?? "src-tauri/target/release/moth.exe");
-const PORT = Number(values.port);
 const TIMEOUT_MS = 10_000;
 /** The first start on a computer can take long. */
 const START_MS = 30_000;
@@ -63,13 +64,17 @@ export async function launch({ untouched = false } = {}) {
   // Tests never use the project's real repository.
   const official = join(home, "official.json");
   if (!existsSync(official)) writeFileSync(official, JSON.stringify({ address: "", keys: [] }));
+  const portFile = join(home, "webview", "EBWebView", "DevToolsActivePort");
+  rmSync(portFile, { force: true });
   const loadsBefore = loadsLogged();
   const child = spawn(EXE, [], {
     env: {
       ...process.env,
       MOTH_HOME: home,
       WEBVIEW2_USER_DATA_FOLDER: join(home, "webview"),
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}`,
+      // Any free port. WebView2 writes down which one it took. For an administrator,
+      // it ignores this and needs the policy that is set in ci.yml.
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=0",
     },
     stdio: "ignore",
   });
@@ -79,7 +84,8 @@ export async function launch({ untouched = false } = {}) {
   // cannot disturb the first page load and a slow start is really MOTH's own.
   await until("MOTH to log that its interface loaded", () => loadsLogged() > loadsBefore, START_MS);
   const page = await until("the MOTH page", async () => {
-    const pages = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
+    const [port] = readFileSync(portFile, "utf8").split("\n");
+    const pages = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
     return pages.find((target) => target.type === "page" && target.url.includes("tauri.localhost"));
   });
 

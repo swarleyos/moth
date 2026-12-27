@@ -13,13 +13,12 @@ const ALL = ["foundation", "workspace", "keybinds", "terminal", "addons", "git",
 const NEED_ADDONS = ["published", "official", "launcher"];
 const haveAddons = existsSync(join(OFFICIAL_ADDONS, "directory.json"));
 const GROUPS = ALL.filter((group) => haveAddons || !NEED_ADDONS.includes(group));
-const FIRST_PORT = 9377;
 const AT_ONCE = Math.max(2, Math.floor(availableParallelism() * 0.6));
 
-const run = (group, i) =>
+const run = (group) =>
   new Promise((done) => {
     const file = join(import.meta.dirname, `${group}.mjs`);
-    const child = spawn(process.execPath, [file, `--port=${FIRST_PORT + i}`, ...process.argv.slice(2)]);
+    const child = spawn(process.execPath, [file, ...process.argv.slice(2)]);
     let output = "";
     child.stdout.on("data", (data) => (output += data));
     child.stderr.on("data", (data) => (output += data));
@@ -32,7 +31,7 @@ const run = (group, i) =>
 const codes = [];
 const waiting = GROUPS.entries();
 async function work() {
-  for (const [i, group] of waiting) codes[i] = await run(group, i);
+  for (const [i, group] of waiting) codes[i] = await run(group);
 }
 await Promise.all(Array.from({ length: AT_ONCE }, work));
 const failed = GROUPS.filter((_, i) => codes[i] !== 0);

@@ -48,7 +48,12 @@ jobs:
         run: git clone --depth 1 https://github.com/swarleyos/moth-addons ../moth-addons
       - name: Smoke test
         if: runner.os == 'Windows'
-        run: npm run test:smoke -- --clipboard
+        # The account here is an administrator, and only this lets the tests connect then.
+        run: |
+          $key = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+          New-Item $key -Force | Out-Null
+          Set-ItemProperty $key 'moth.exe' '--remote-debugging-port=0'
+          npm run test:smoke -- --clipboard
 
   # Installers take long, so only for branches called release/… and version tags.
   installers:
