@@ -12,6 +12,7 @@ pub const FILE: &str = "signature.json";
 const SCHEMA: u32 = 1;
 /// So that a signature for something else can never pass for one of an addon.
 const PURPOSE: &str = "MOTH addon signature 1\n";
+const UPDATE_PURPOSE: &str = "MOTH update signature 1\n";
 /// The first line of a file with a private key.
 const SECRET: &str = "MOTH addon signing key. Whoever has this can sign as you: keep it private.";
 
@@ -111,6 +112,11 @@ impl Secret {
         Key(self.0.verifying_key().to_bytes())
     }
 
+    pub fn sign_update(&self, text: &str) -> String {
+        let message = format!("{UPDATE_PURPOSE}{text}");
+        to_hex(&self.0.sign(message.as_bytes()).to_bytes())
+    }
+
     /// The contents of `signature.json` for these files.
     pub fn sign(&self, files: &Files) -> Result<String, String> {
         let file = SignatureFile {
@@ -123,12 +129,24 @@ impl Secret {
     }
 }
 
+/// Whether this key signed this text as an update of MOTH.
+pub fn is_signed_update(key: &Key, text: &str, signature: &str) -> bool {
+    let Some(signature) = from_hex::<64>(signature) else {
+        return false;
+    };
+    let message = format!("{UPDATE_PURPOSE}{text}");
+    VerifyingKey::from_bytes(&key.0).is_ok_and(|key| {
+        key.verify_strict(message.as_bytes(), &Bytes::from_bytes(&signature))
+            .is_ok()
+    })
+}
+
 /// Whether a file is somebody's private key, which must never be in a package.
 pub fn is_secret(bytes: &[u8]) -> bool {
     bytes.starts_with(SECRET.as_bytes())
 }
 
-fn to_hex(bytes: &[u8]) -> String {
+pub fn to_hex(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 

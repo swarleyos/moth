@@ -20,6 +20,7 @@ use crate::{
         themes::{self, Imported, Theme},
     },
     terminal::{Event, Opened, Size, Terminals},
+    updates::{self, Updates},
 };
 
 #[derive(Serialize)]
@@ -31,6 +32,8 @@ pub struct Startup {
     addons: Vec<Addon>,
     /// Where the official addons come from. Empty for nowhere yet.
     official_address: String,
+    /// Whether MOTH knows where to look for new versions of itself.
+    can_update: bool,
     /// Windows' build number. The terminal display adapts to its console.
     windows_build: Option<u32>,
 }
@@ -41,6 +44,7 @@ pub fn config_load(
     store: State<Arc<ConfigStore>>,
     addons: State<Addons>,
     paths: State<Paths>,
+    updates: State<Updates>,
 ) -> Startup {
     let mut config = store.load();
     let themes = themes::load_all(&paths.themes);
@@ -57,6 +61,7 @@ pub fn config_load(
         themes: themes.available,
         addons,
         official_address,
+        can_update: updates.available(),
         windows_build: windows_build(),
     }
 }
@@ -367,6 +372,31 @@ pub fn addons_set_shortcuts(
     wanted: Vec<Shortcut>,
 ) -> Result<Vec<String>, String> {
     shortcuts.replace(&app, wanted)
+}
+
+/// The newer version of MOTH, if there is one.
+#[tauri::command(async)]
+pub fn update_check(
+    store: State<Arc<ConfigStore>>,
+    updates: State<Updates>,
+) -> Result<Option<String>, String> {
+    store.allow_download()?;
+    Ok(updates.check()?.map(|version| version.to_string()))
+}
+
+/// Installs the version that the last check found.
+#[tauri::command(async)]
+pub fn update_install(
+    app: AppHandle,
+    store: State<Arc<ConfigStore>>,
+    updates: State<Updates>,
+) -> Result<updates::Installed, String> {
+    store.allow_download()?;
+    let done = updates.install()?;
+    if matches!(done, updates::Installed::Closing) {
+        app.exit(0);
+    }
+    Ok(done)
 }
 
 #[tauri::command]

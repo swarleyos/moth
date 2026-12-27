@@ -14,6 +14,7 @@ use super::{
     package::{self, Package},
     signing::{self, Secret},
 };
+use crate::updates;
 
 const HELP: &str = "\
 Checks, signs and packs MOTH addons. See docs/publishing.md.
@@ -26,7 +27,9 @@ Checks, signs and packs MOTH addons. See docs/publishing.md.
   check-directory <file>     Check a directory.json.
   prepare <folder> <name> <address> <key file>
                              For a repository with an addon in each folder: sign them all
-                             and write its directory.json.";
+                             and write its directory.json.
+  release <folder> <version> <key file>
+                             For MOTH's own installers: write their signed update.json.";
 
 /// Returns what to print.
 pub fn run(arguments: &[String]) -> Result<String, String> {
@@ -41,6 +44,9 @@ pub fn run(arguments: &[String]) -> Result<String, String> {
         ["check-directory", file] => check_directory(Path::new(file)),
         ["prepare", folder, name, address, key] => {
             prepare(Path::new(folder), name, address, Path::new(key))
+        }
+        ["release", folder, version, key] => {
+            updates::sign(Path::new(folder), version, &read_key(Path::new(key))?)
         }
         [] | ["help" | "--help" | "-h"] => Ok(HELP.into()),
         _ => Err(format!("this is not a complete command.\n\n{HELP}")),
@@ -69,6 +75,11 @@ fn new_key(file: &Path) -> Result<String, String> {
         file.display(),
         secret.key()
     ))
+}
+
+fn read_key(file: &Path) -> Result<Secret, String> {
+    let text = fs::read_to_string(file).map_err(|e| format!("could not read the key: {e}"))?;
+    Secret::read(&text)
 }
 
 fn check(addon: &str) -> Result<String, String> {
@@ -105,8 +116,7 @@ fn sign(folder: &Path, key: &Path) -> Result<String, String> {
     if !folder.is_dir() {
         return Err(format!("{} is not a folder", folder.display()));
     }
-    let text = fs::read_to_string(key).map_err(|e| format!("could not read the key: {e}"))?;
-    let secret = Secret::read(&text)?;
+    let secret = read_key(key)?;
     let package = package::open(folder, &moth())?;
     refuse_secrets(&package)?;
     if !folder.join(super::manifest::FILE).is_file() {

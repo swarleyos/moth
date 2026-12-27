@@ -1,4 +1,5 @@
-//! Downloads addons with the user's own `git`, only when they press a button.
+//! Downloads repositories, only when the user presses a button. GitHub offers them as
+//! zip files. For other servers it takes the user's own `git`.
 
 use std::{
     ffi::OsStr,
@@ -12,9 +13,15 @@ use std::{
 
 use tempfile::TempDir;
 
-use crate::core::names::is_safe_path;
+use super::package;
+use crate::core::{
+    download::{Failure, fetch},
+    names::is_safe_path,
+};
 
 const TIMEOUT: Duration = Duration::from_secs(120);
+const MAX_ZIP_BYTES: u64 = 50 * 1024 * 1024;
+const NO_GIT: &str = "git is not installed. Get it from git-scm.com";
 
 /// Whether what the user typed is meant as an address rather than a path.
 pub fn is_address(text: &str) -> bool {
@@ -31,8 +38,19 @@ pub struct Download {
 /// address means only that folder.
 pub fn download(address: &str) -> Result<Download, String> {
     let (repository, folder) = check(address)?;
-    let temporary = clone(repository, "https", TIMEOUT)?;
-    let files = files(&temporary).join(folder);
+    let (temporary, files) = match github_zip(repository).map(|zip| unzip(&zip, folder)) {
+        Some(Ok(done)) => done,
+        Some(Err(Failure::Other(reason))) => return Err(reason),
+        // Git may have a sign-in for a private one, or be there when curl is not.
+        Some(Err(Failure::NotFound)) => cloned(repository, folder).map_err(|e| {
+            if e == NO_GIT {
+                "GitHub has no public repository at this address".into()
+            } else {
+                e
+            }
+        })?,
+        Some(Err(Failure::NoCurl)) | None => cloned(repository, folder)?,
+    };
     if !files.is_dir() {
         return Err(format!("the repository has no folder {folder:?}"));
     }
@@ -40,6 +58,45 @@ pub fn download(address: &str) -> Result<Download, String> {
         _temporary: temporary,
         files,
     })
+}
+
+fn cloned(repository: &str, folder: &str) -> Result<(TempDir, PathBuf), String> {
+    let temporary = clone(repository, "https", TIMEOUT)?;
+    let files = files(&temporary).join(folder);
+    Ok((temporary, files))
+}
+
+/// The zip file that GitHub makes of a repository's main branch.
+fn github_zip(repository: &str) -> Option<String> {
+    let path = repository.strip_prefix("https://github.com/")?;
+    let path = path.trim_end_matches('/');
+    let (owner, name) = path.strip_suffix(".git").unwrap_or(path).split_once('/')?;
+    let plain = |text: &str| {
+        !text.is_empty()
+            && text != "."
+            && text != ".."
+            && text
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c))
+    };
+    (plain(owner) && plain(name))
+        .then(|| format!("https://github.com/{owner}/{name}/archive/HEAD.zip"))
+}
+
+fn unzip(address: &str, folder: &str) -> Result<(TempDir, PathBuf), Failure> {
+    let temporary = temporary().map_err(Failure::Other)?;
+    let zip = temporary.path().join("repository.zip");
+    fetch(address, &zip, MAX_ZIP_BYTES, TIMEOUT)?;
+    let files = files(&temporary);
+    package::unpack(&zip, folder, &files).map_err(Failure::Other)?;
+    Ok((temporary, files))
+}
+
+fn temporary() -> Result<TempDir, String> {
+    tempfile::Builder::new()
+        .prefix("moth-addon-")
+        .tempdir()
+        .map_err(|e| format!("could not download it: {e}"))
 }
 
 /// Only HTTPS: it proves which server answers, and git's other kinds of address
@@ -68,15 +125,12 @@ pub fn check(address: &str) -> Result<(&str, &str), String> {
 
 fn clone(address: &str, protocol: &str, timeout: Duration) -> Result<TempDir, String> {
     let fail = |e: io::Error| format!("could not download it: {e}");
-    let folder = tempfile::Builder::new()
-        .prefix("moth-addon-")
-        .tempdir()
-        .map_err(fail)?;
+    let folder = temporary()?;
     let messages = folder.path().join("messages");
     let mut command = git(folder.path().join("files").as_os_str(), address, protocol);
     command.stderr(File::create(&messages).map_err(fail)?);
     let mut child = command.spawn().map_err(|e| match e.kind() {
-        io::ErrorKind::NotFound => "git is not installed. Get it from git-scm.com".into(),
+        io::ErrorKind::NotFound => NO_GIT.into(),
         _ => format!("could not start git: {e}"),
     })?;
 
@@ -193,6 +247,24 @@ mod tests {
         }
         assert!(!is_address("C:\\addons\\music") && !is_address("/home/me/addon"));
         assert!(is_address("https://example.test/a") && is_address("git@example.test:a/b"));
+    }
+
+    #[test]
+    fn knows_where_github_has_zip_files() {
+        let zip = Some("https://github.com/a/b.c/archive/HEAD.zip".to_owned());
+        for address in ["a/b.c", "a/b.c.git", "a/b.c/"] {
+            assert_eq!(github_zip(&format!("https://github.com/{address}")), zip);
+        }
+        for address in [
+            "https://github.com/a",
+            "https://github.com/a/b/tree/main",
+            "https://github.com/a/..",
+            "https://github.com/a/b?x=1",
+            "https://github.com.example.test/a/b",
+            "https://example.test/a/b",
+        ] {
+            assert_eq!(github_zip(address), None, "{address}");
+        }
     }
 
     #[test]

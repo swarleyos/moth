@@ -44,6 +44,9 @@ pub struct Official {
     /// Empty while there is no such place.
     pub address: String,
     pub keys: Vec<Key>,
+    /// Where the files of MOTH's newest release are. Empty for nowhere yet.
+    #[serde(default)]
+    pub updates: String,
 }
 
 impl Official {

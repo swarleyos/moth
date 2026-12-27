@@ -10,13 +10,19 @@ export const git = (folder, ...args) =>
   execFileSync("git", ["-c", "user.name=T", "-c", "user.email=t@example.test", ...args], { cwd: folder, encoding: "utf8" });
 const GIT_FOLDER = execFileSync("git", ["--exec-path"], { encoding: "utf8" }).trim();
 
-/** Serves the repositories in `root`, and counts what it is asked. */
-export async function serve(root) {
+/** Makes a certificate for this computer, for tests only. Returns the paths of its files. */
+export function certificate() {
   const [key, cert] = [join(home, "key.pem"), join(home, "cert.pem")];
   const openssl = resolve(GIT_FOLDER, "../../bin/openssl.exe");
   execFileSync(openssl, ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", "/CN=localhost",
     "-addext", "subjectAltName=DNS:localhost", "-keyout", key, "-out", cert],
     { stdio: "ignore", env: { ...process.env, OPENSSL_CONF: resolve(GIT_FOLDER, "../../etc/ssl/openssl.cnf") } });
+  return { key, cert };
+}
+
+/** Serves the repositories in `root`, and counts what it is asked. */
+export async function serve(root) {
+  const { key, cert } = certificate();
   const asked = [];
   const server = createServer({ key: readFileSync(key), cert: readFileSync(cert) }, (request, response) => {
     const url = new URL(request.url, "https://localhost");

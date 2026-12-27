@@ -251,6 +251,8 @@ export interface Startup {
   addons: Addon[];
   /** Where the official addons come from. Empty for nowhere yet. */
   official_address: string;
+  /** Whether MOTH knows where to look for new versions of itself. */
+  can_update: boolean;
   /** Null when not on Windows. */
   windows_build: number | null;
 }
@@ -317,5 +319,10 @@ export const backend = {
     invoke<void>("addon_act", { id, tab, action, value }),
   /** Makes these the only ones. Resolves with what went wrong with any of them. */
   setGlobalShortcuts: (wanted: GlobalShortcut[]) => invoke<string[]>("addons_set_shortcuts", { wanted }),
+  /** The newer version, or null. */
+  checkForUpdate: () => invoke<string | null>("update_check"),
+  /** Closes MOTH if the result is "closing". */
+  installUpdate: () =>
+    invoke<{ result: "closing" | "restart" } | { result: "saved"; path: string }>("update_install"),
   quit: () => invoke<void>("quit"),
 };

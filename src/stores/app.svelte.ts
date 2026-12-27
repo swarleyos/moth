@@ -59,6 +59,10 @@ class App {
     return this.#loaded.official_address;
   }
 
+  get canUpdate() {
+    return this.#loaded.can_update;
+  }
+
   get themes() {
     return this.#loaded.themes;
   }

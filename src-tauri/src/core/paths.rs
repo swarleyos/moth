@@ -18,6 +18,8 @@ pub struct Paths {
     /// The same for the official addons.
     pub official_directory: PathBuf,
     pub logs: PathBuf,
+    /// Downloaded installers, until the next start.
+    pub updates: PathBuf,
     /// Where exported themes go.
     pub exports: PathBuf,
 }
@@ -45,6 +47,7 @@ impl Paths {
             directory: data.join("addon-directory.json"),
             official_directory: data.join("official-addons.json"),
             logs: resolver.local_data_dir()?.join(FOLDER).join("logs"),
+            updates: resolver.local_data_dir()?.join(FOLDER).join("updates"),
             exports: resolver.download_dir().or_else(|_| resolver.home_dir())?,
         })
     }
@@ -58,6 +61,7 @@ impl Paths {
             directory: home.join("addon-directory.json"),
             official_directory: home.join("official-addons.json"),
             logs: home.join("logs"),
+            updates: home.join("updates"),
             exports: home.join("exports"),
         }
     }

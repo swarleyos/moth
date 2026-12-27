@@ -173,6 +173,50 @@ impl Contents {
     }
 }
 
+/// Unpacks part of a repository that a server has put in a zip file, inside one
+/// folder. Nothing is written outside `to`.
+pub fn unpack(zip: &Path, folder: &str, to: &Path) -> Result<(), String> {
+    const MAX_BYTES: u64 = 200 * 1024 * 1024;
+    let fail = |e: zip::result::ZipError| format!("the download is not usable: {e}");
+    let file = File::open(zip).map_err(|e| e.to_string())?;
+    let mut archive = zip::ZipArchive::new(file).map_err(fail)?;
+    let mut left = MAX_BYTES;
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index).map_err(fail)?;
+        let name = entry.name().map_err(fail)?.into_owned();
+        let inside = name.split_once('/').map_or("", |(_, rest)| rest);
+        let wanted = match folder {
+            "" => Some(inside),
+            _ => inside
+                .strip_prefix(folder)
+                .and_then(|rest| rest.strip_prefix('/')),
+        };
+        let Some(path) = wanted.filter(|path| !path.is_empty()) else {
+            continue;
+        };
+        if entry.is_dir() || is_clutter(path) {
+            continue;
+        }
+        if !is_safe_path(path) {
+            return Err(format!("{path:?} is not a safe file name"));
+        }
+        let target = to.join(path);
+        let mut write = || {
+            fs::create_dir_all(target.parent().unwrap_or(to))?;
+            // Links become plain files, as with git.
+            io::copy(
+                &mut entry.by_ref().take(left + 1),
+                &mut File::create(&target)?,
+            )
+        };
+        let size = write().map_err(|e| format!("could not unpack {path}: {e}"))?;
+        left = left
+            .checked_sub(size)
+            .ok_or("the repository is too large")?;
+    }
+    Ok(())
+}
+
 /// Files that systems and version control leave behind.
 fn is_clutter(path: &str) -> bool {
     path.split('/').any(|part| {
@@ -258,6 +302,29 @@ mod tests {
         assert!(!addons.join("test/old.txt").exists());
         assert_eq!(installed(&addons).unwrap(), [addons.join("test")]);
         assert_eq!(fs::read_dir(&addons).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn unpacks_one_folder_of_a_repository() {
+        let temp = tempfile::tempdir().unwrap();
+        let files: [(&str, &[u8]); 5] = [
+            ("repo-abc/directory.json", b"list"),
+            ("repo-abc/lamp/main.js", b"1"),
+            ("repo-abc/lamp/a/b.txt", b"2"),
+            ("repo-abc/lamp/.gitattributes", b"3"),
+            ("repo-abc/lamp2/main.js", b"4"),
+        ];
+        let path = zip(temp.path(), &files);
+        let (one, all) = (temp.path().join("one"), temp.path().join("all"));
+        unpack(&path, "lamp", &one).unwrap();
+        assert_eq!(fs::read(one.join("a/b.txt")).unwrap(), b"2");
+        assert_eq!(fs::read_dir(&one).unwrap().count(), 2);
+        unpack(&path, "", &all).unwrap();
+        assert!(all.join("directory.json").is_file() && all.join("lamp2/main.js").is_file());
+        for name in ["repo/../../evil", "repo/C:/evil", "repo/a\\..\\..\\evil"] {
+            let path = zip(temp.path(), &[(name, b"")]);
+            assert!(unpack(&path, "", &all).is_err(), "{name}");
+        }
     }
 
     #[test]

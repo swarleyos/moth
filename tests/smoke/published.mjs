@@ -12,7 +12,7 @@ import { OFFICIAL_ADDONS } from "./official-addons.mjs";
 
 const { values } = parseArgs({ options: { exe: { type: "string" } }, strict: false });
 const folder = values.exe ? dirname(values.exe) : resolve("src-tauri/target/release");
-const tool = (...args) => execFileSync(join(folder, "moth-addon.exe"), args, { encoding: "utf8", stdio: "pipe" }).trim();
+const tool = (...args) => execFileSync(join(folder, "examples", "moth-addon.exe"), args, { encoding: "utf8", stdio: "pipe" }).trim();
 
 await main(async () => {
   const root = join(home, "source");

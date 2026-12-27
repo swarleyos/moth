@@ -7,7 +7,7 @@ import { join } from "node:path";
 
 import { OFFICIAL_ADDONS } from "./official-addons.mjs";
 
-const ALL = ["foundation", "workspace", "keybinds", "terminal", "addons", "git", "directory", "published", "official", "launcher", "customize"];
+const ALL = ["foundation", "workspace", "keybinds", "terminal", "addons", "git", "directory", "updates", "published", "official", "launcher", "customize"];
 /** These test the official addons, which are in a repository of their own. */
 const NEED_ADDONS = ["published", "official", "launcher"];
 const haveAddons = existsSync(join(OFFICIAL_ADDONS, "directory.json"));

@@ -102,7 +102,7 @@ pub struct TerminalSettings {
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(default)]
 pub struct Network {
-    /// Whether addons may be downloaded when the user asks for it.
+    /// Whether addons and updates may be downloaded when the user asks for it.
     pub downloads: bool,
     /// The git repository with the addon directory. Empty for none.
     pub directory: String,
@@ -501,6 +501,15 @@ impl ConfigStore {
         let active = self.lock();
         self.load_section::<Settings>(&active, &mut Vec::new())
             .terminal
+    }
+
+    /// Refuses unless the user allows downloads.
+    pub fn allow_download(&self) -> Result<(), String> {
+        if self.network().downloads {
+            Ok(())
+        } else {
+            Err("downloads are turned off in Settings, under Network".into())
+        }
     }
 
     /// What the user allows now.

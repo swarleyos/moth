@@ -38,6 +38,8 @@ fn main() {
         "addon_close_tab",
         "addon_act",
         "addons_set_shortcuts",
+        "update_check",
+        "update_install",
         "quit",
     ]);
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(manifest))

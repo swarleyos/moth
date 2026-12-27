@@ -12,7 +12,7 @@ mod protocol;
 pub mod runtime;
 mod services;
 mod session;
-mod signing;
+pub mod signing;
 pub mod tool;
 
 use std::{
@@ -618,11 +618,7 @@ fn permission_name(permission: Permission) -> String {
 impl Shared {
     /// Refuses unless the user allows downloads.
     fn downloads(&self) -> Result<(), String> {
-        if self.setup.config.network().downloads {
-            Ok(())
-        } else {
-            Err("downloads are turned off in Settings, under Network".into())
-        }
+        self.setup.config.allow_download()
     }
 
     /// Where a list is kept, and the address it comes from.

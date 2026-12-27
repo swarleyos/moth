@@ -19,6 +19,8 @@
     "allow-theme-remove",
     "allow-theme-import",
     "allow-theme-export",
+    "allow-update-check",
+    "allow-update-install",
     "allow-quit",
     "core:window:allow-start-dragging",
     "core:window:allow-internal-toggle-maximize",

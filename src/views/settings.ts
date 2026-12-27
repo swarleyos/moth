@@ -117,7 +117,7 @@ const FIELDS: readonly Field[] = [
   terminalNumber("scrollback", "Lines of scrollback", 500, () => app.config.scrollback_limits),
   {
     id: "network-downloads",
-    label: "Allow downloading addons from git",
+    label: "Allow downloading addons and updates",
     section: "Network",
     kind: "toggle",
     get: () => app.config.settings.network.downloads,

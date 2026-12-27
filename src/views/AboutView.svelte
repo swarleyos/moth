@@ -1,5 +1,6 @@
 <script lang="ts">
   import { app } from "../stores/app.svelte";
+  import Updates from "./Updates.svelte";
 </script>
 
 <h1>About</h1>
@@ -15,6 +16,9 @@
   <dt>Logs</dt>
   <dd>{app.paths.logs}</dd>
 </dl>
+{#if app.canUpdate}
+  <Updates />
+{/if}
 <p>MOTH has no accounts and no telemetry. Logs stay on this computer.</p>
 
 <style>

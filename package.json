@@ -1,14 +1,16 @@
 {
   "name": "moth",
   "private": true,
-  "version": "0.7.0",
+  "version": "0.8.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "tauri": "tauri",
     "app:dev": "tauri dev",
-    "app:build": "tauri build --no-bundle",
+    "app:build": "tauri build --no-bundle && npm run tool:build",
+    "app:bundle": "tauri build",
+    "tool:build": "cargo build --release --locked --example moth-addon --features tauri/custom-protocol --manifest-path src-tauri/Cargo.toml",
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "vitest run",
     "test:smoke": "node tests/smoke/run.mjs"

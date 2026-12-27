@@ -2,6 +2,7 @@ mod addons;
 mod commands;
 mod core;
 mod terminal;
+mod updates;
 
 use std::sync::Arc;
 
@@ -18,6 +19,7 @@ use crate::{
         shortcuts::Shortcuts,
     },
     terminal::Terminals,
+    updates::Updates,
 };
 
 pub use addons::tool::run as addon_tool;
@@ -67,12 +69,20 @@ pub fn run() {
             }
             tracing::info!(version = %app.package_info().version, "MOTH started");
             let config = Arc::new(ConfigStore::new(paths.config.clone()));
+            let official = Official::load(paths::home().as_deref());
+            app.manage(Updates::new(
+                official.updates.clone(),
+                official.keys.clone(),
+                app.package_info().version.clone(),
+                paths.updates.clone(),
+                paths.exports.clone(),
+            ));
             let addons = Addons::new(Setup {
                 folder: paths.addons.clone(),
                 data: paths.addon_data.clone(),
                 directory: paths.directory.clone(),
                 official_directory: paths.official_directory.clone(),
-                official: Official::load(paths::home().as_deref()),
+                official,
                 config: config.clone(),
                 clipboard: app.state::<Arc<Clipboard>>().inner().clone(),
                 moth: app.package_info().version.clone(),
@@ -139,6 +149,8 @@ pub fn run() {
             commands::addon_close_tab,
             commands::addon_act,
             commands::addons_set_shortcuts,
+            commands::update_check,
+            commands::update_install,
             commands::quit
         ])
         .build(tauri::generate_context!())

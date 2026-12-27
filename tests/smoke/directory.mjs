@@ -11,7 +11,7 @@ import { home, launch, main, readConfig, test } from "./harness.mjs";
 
 const { values } = parseArgs({ options: { exe: { type: "string" } }, strict: false });
 const folder = values.exe ? dirname(values.exe) : join(import.meta.dirname, "../../src-tauri/target/release");
-const TOOL = join(folder, "moth-addon.exe");
+const TOOL = join(folder, "examples", "moth-addon.exe");
 const tool = (...args) => execFileSync(TOOL, args, { encoding: "utf8", stdio: "pipe" }).trim();
 /** For commands that download, because this script has to answer them as the server. */
 const download = async (...args) => (await promisify(execFile)(TOOL, args)).stdout;

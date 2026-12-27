@@ -43,6 +43,7 @@ fn open(folder: tempfile::TempDir, keys: Vec<Key>) -> World {
         official: Official {
             address: "https://example.test/official".into(),
             keys,
+            ..Official::default()
         },
         config: Arc::new(ConfigStore::new(path.join("config"))),
         clipboard: Arc::default(),
