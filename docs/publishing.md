@@ -71,7 +71,7 @@ Apart from the official addons, MOTH has no directory set. Users enter an addres
 
 ### Privacy
 
-MOTH downloads the whole list with git when the user presses a button, and searches it on the user's computer. So nobody learns what they search for or have installed. There are no statistics, ratings or accounts. The server that has the repository sees the user's IP address, as with any download.
+MOTH downloads the whole list when the user presses a button, and searches it on the user's computer. So nobody learns what they search for or have installed. There are no statistics, ratings or accounts. The server that has the repository sees the user's IP address, as with any download.
 
 ### Getting an addon listed
 

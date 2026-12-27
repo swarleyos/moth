@@ -20,7 +20,7 @@ After editing a file, run **Reload configuration** (`Ctrl+Shift+R`). `general.st
 | `interface.theme` | `"default"` | A theme's folder name. Built in: `default` (Lamp) and `paper`. See [themes](themes.md) |
 | `interface.font_family` | `""` | An installed font. Empty uses the theme's |
 | `interface.font_size` | `14` | 10 to 24 |
-| `network.downloads` | `true` | Whether MOTH may download addons from git when you ask it to |
+| `network.downloads` | `true` | Whether MOTH may download addons and updates when you ask it to |
 | `network.directory` | `""` | The git address of an [addon directory](addons.md#from-a-directory). Empty for none |
 
 ### Terminal

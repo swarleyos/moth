@@ -11,6 +11,8 @@
 | `src-tauri/src/core/clipboard.rs` | Plain text on the system clipboard |
 | `src-tauri/src/core/audio.rs` | Plays one sound file at a time and reads its tags |
 | `src-tauri/src/core/mouse.rs` | Clicks, except on MOTH itself |
+| `src-tauri/src/core/download.rs` | Downloads one file with the system's `curl` |
+| `src-tauri/src/updates.rs` | Finds, checks and installs new versions, and signs them |
 | `src-tauri/src/core/shortcuts.rs` | Shortcuts that work in other programs |
 | `src-tauri/src/terminal/` | Shells: which to run, their sessions, and flow control of their output |
 | `src-tauri/src/addons/` | Addons: manifests, packages, permissions, and the processes they run in. `host.rs` and `api.js` are the addon's side |
@@ -78,7 +80,14 @@ A theme is a set of checked values: colours, font names and numbers. It cannot c
 - **Links are copied, not opened,** because opening one would leave MOTH.
 
 ### No telemetry code
-There is no network client, analytics or crash reporter in MOTH's code. Addons and the addon directory are downloaded by the user's own `git`, only when they press a button. The smoke test fails if the page makes an outside request. It observes the page only, not the operating system's web runtime (WebView2 or WebKitGTK), which MOTH does not control.
+There is no network client, analytics or crash reporter in MOTH's code. Addons, the addon directory and updates are downloaded by the system's `curl` or the user's own `git`, only when they press a button. The smoke test fails if the page makes an outside request. It observes the page only, not the operating system's web runtime (WebView2 or WebKitGTK), which MOTH does not control.
+
+### Updates
+- **Only by hand.** MOTH never looks for a new version by itself, not even once after an update. A user who never presses the button never connects.
+- **Signed by a person, not by a server.** `update.json` lists each installer with its size and hash, and is signed with the project's key on the maintainer's own computer. The key is never on GitHub, so somebody who takes over the repository cannot send out an update.
+- **Our own small updater, not Tauri's.** That one brings an HTTP client into MOTH, and a second kind of key. This one uses the same download and signature code as addons. A signature for one can never count for the other.
+- **Never back.** Only a higher version is accepted, so an old one with a known hole cannot be offered again.
+- **Linux packages are left to the user,** because installing one needs an administrator. MOTH never asks for those rights.
 
 ### Window
 - **MOTH draws its own title bar.** The tab strip has the window buttons, and dragging any empty part of it moves the window. The system still handles moving, and resizing at the edges. The page may only move, minimize and maximize its own window, and `minWidth` and `minHeight` still apply.
@@ -87,6 +96,7 @@ There is no network client, analytics or crash reporter in MOTH's code. Addons a
 ### Addons
 - **Each addon runs in its own process.** MOTH starts another copy of itself with `--addon-host`, which opens no window and runs the script in QuickJS. The spec rules out the main webview. An iframe would still be inside it, and a second webview brings a whole browser that would need closing off. QuickJS starts with nothing but the language.
 - **The only way out is a message to MOTH.** `services.rs` lists every request with the permission it needs, and checks what the user currently allows on each call. Neither the script nor the window is trusted to do it.
+- **GitHub without git.** GitHub offers every repository as a zip file, which the system's `curl` can get, so users need not install git for it. Other servers have no common way to do this, so MOTH uses git there, and for private repositories.
 - **Git addresses are HTTPS only,** without a name or password in them. Git's other kinds of address can read local files or run programs. Downloads take the repository's files as they are: no submodules, hooks or links, and never a password prompt. Then the same checks apply as for a zip file.
 - **Programs are opened by their place in the system's list,** never by a path or command from an addon, so `programs.open` cannot become a way to run anything.
 - **Tabs are data.** An addon describes blocks, Rust checks them and MOTH draws them. That keeps addon code and markup out of the window, and makes every addon work by keyboard and follow the theme. The cost is that addons cannot have their own look, so the `styles/` folder in the spec's suggested layout has no use.
@@ -94,7 +104,7 @@ There is no network client, analytics or crash reporter in MOTH's code. Addons a
 - **Failures stay in that process.** Scripts have limits on time and memory. If the process hangs or dies, MOTH ends it, says so and offers to start it again.
 - **Signatures compare authors, they do not vouch for them.** Permissions survive an update only if both copies are signed with the same key. There is no authority behind the keys, because that would need accounts or a central service. Only the project's own keys, which are built in, get the label "official", and even those addons get no permission by themselves.
 - **A broken signature is never treated as a missing one.** MOTH refuses such a package, and says so if an installed addon was changed.
-- **A directory is a file in a git repository.** It needs no server of ours, no second way to download and no account. MOTH gets the whole list and searches it locally, so there are no searches to log. The official addons are listed the same way, and must also be signed with the project's key.
+- **A directory is a file in a git repository.** It needs no server of ours, and no account. MOTH gets the whole list and searches it locally, so there are no searches to log. The official addons are listed the same way, and must also be signed with the project's key.
 - **A directory lists keys, not packages.** Whoever keeps the list, or takes over an addon's repository, cannot swap an addon without its author's key.
 - **No statistics or ratings.** They need a server that somebody runs, and ratings without accounts are easy to fake. Nothing for them is built in.
 - **Known limit.** The process runs as the user, without further restrictions from the operating system. A flaw in QuickJS itself could let a hostile addon out. Restricting the process as well would guard against that.
@@ -107,6 +117,18 @@ There is no network client, analytics or crash reporter in MOTH's code. Addons a
 - **Bars are the user's choice.** An addon can show a bar below every tab, but only behind a setting that starts off, and with its name on it.
 - **Left out until something needs them:** other addon panels, events, and access to the contents of files or to programs. Each can be added to API 1, with its own permission where it reaches outside the addon.
 
+## Measurements
+
+Version 0.8.0 on the Windows 11 computer it was made on, with `node tests/performance.mjs`:
+
+| | |
+|---|---|
+| Installer, program | 4.1 MB, 17 MB |
+| Start, until something shows | 0.6 s, and 1.2 s the very first time |
+| Memory, with everything WebView2 starts | 79 MB |
+| Processor while idle | 0.5 % of one core |
+| Terminal | 200,000 lines in 6 to 7 s, while the window never stops reacting for longer than 10 ms |
+
 ## Roadmap
 
 1. Foundation (done)
@@ -116,4 +138,4 @@ There is no network client, analytics or crash reporter in MOTH's code. Addons a
 5. First official addons (done): Launcher, Music and Autoclicker. Files was left out for now
 6. Advanced customisation (done)
 7. Addon ecosystem (done): signing, a tool for authors and an optional directory. Statistics and ratings were left out
-8. Release preparation
+8. Release preparation (done): installers, signed updates, a [security review](security.md) and measurements

@@ -12,11 +12,11 @@ Permissions limit what an addon can do, not whether it is honest about what it d
 
 ### From git
 
-Enter the address that starts with `https://`, such as `https://example.com/someone/addon`. This needs [git](https://git-scm.com) on your computer. `addon.json` must be at the top of the repository, or in its only folder. For any other folder, add it to the end: `https://example.com/someone/addons#music`.
+Enter the address that starts with `https://`, such as `https://example.com/someone/addon`. For GitHub you need nothing else. Other servers, and private repositories, need [git](https://git-scm.com) on your computer. `addon.json` must be at the top of the repository, or in its only folder. For any other folder, add it to the end: `https://example.com/someone/addons#music`.
 
 MOTH downloads the newest files of the main branch and treats them like any other package. It remembers the address, and **Update from git** in the addon's window downloads it again. An update turns the addon off until you have checked its permissions, unless both versions are signed by the same author.
 
-MOTH only connects when you press one of these buttons, and never looks for updates by itself. The server sees your IP address, as with any download. To rule out downloads, turn off **Allow downloading addons from git** in Settings.
+MOTH only connects when you press one of these buttons, and never looks for updates by itself. The server sees your IP address, as with any download. To rule out downloads, turn off **Allow downloading addons and updates** in Settings.
 
 ### From a directory
 
