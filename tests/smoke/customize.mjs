@@ -47,6 +47,8 @@ await main(async () => {
     await press("Tab");
     await holds(label, `document.activeElement.textContent === "${label}"`);
     await press("Enter");
+    // MOTH then moves the focus, which must not take it from the next step.
+    await holds("focus after the answer", `![...document.querySelectorAll("main button")].some((b) => b.textContent === "Cancel") && document.activeElement !== document.body`);
   };
   const color = (key, value) => moth.evaluate(`{ const i = document.querySelector('[data-hex="colors.${key}"]'); i.focus(); i.value = "${value}"; i.dispatchEvent(new Event("change", { bubbles: true })); }`);
 

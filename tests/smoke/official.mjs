@@ -143,7 +143,10 @@ await main(async () => {
   await open("music");
   await choose("1 long.wav");
   await sleep(500);
-  if (await moth.evaluate(`document.querySelector("main").innerText.includes("no sound device")`)) {
+  const silent = await moth.evaluate(`document.querySelector("main").innerText.includes("no sound device")`);
+  /** For what needs a sound device. GitHub's computers have none. */
+  const playing = (name, body) => (silent ? console.log(`skip  ${name}: this computer has no sound device`) : test(name, body));
+  if (silent) {
     console.log("skip  playing: this computer has no sound device");
   } else {
     await test("plays, pauses, moves and changes volume", async () => {
@@ -378,7 +381,7 @@ await main(async () => {
     await listed("2 tagged.mp3", "1 long.wav");
     await focused("1 long.wav");
   });
-  await test("plays a playlist in its own order, also after shuffling", async () => {
+  await playing("plays a playlist in its own order, also after shuffling", async () => {
     await select("Repeat", "Off");
     await menu("Night drive", "Play");
     await heading("Night Moth - The Lamps");
@@ -411,10 +414,10 @@ await main(async () => {
     await activate("Delete");
     await until("deleted", async () => JSON.stringify(await playlists()) === '["Late"]');
   });
-  await test("remembers its volume, and starts with the last track after a restart", async () => {
-    await quit(moth);
-    moth = await launch();
-    await palette("Music: Open");
+  await quit(moth);
+  moth = await launch();
+  await palette("Music: Open");
+  await playing("remembers its volume, and starts with the last track after a restart", async () => {
     await text("65%");
     await heading("Nothing is playing");
     await choose("");
@@ -424,6 +427,8 @@ await main(async () => {
     await activate("Pause");
   });
   await test("keeps playlists after a restart, and marks files that are gone", async () => {
+    await choose("");
+    await heading("All music");
     rmSync(join(music, "2 tagged.mp3"));
     await menu("", "Look for new files");
     await text("4 tracks");
