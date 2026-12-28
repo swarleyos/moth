@@ -1,6 +1,6 @@
 [package]
 name = "moth"
-version = "0.8.0"
+version = "0.9.0"
 description = "A modular, keyboard-first desktop app"
 edition = "2024"
 rust-version = "1.92"
@@ -19,6 +19,7 @@ arboard = { version = "=3.7.0", default-features = false, features = ["wayland-d
 ed25519-dalek = "=3.0.0"
 getrandom = "=0.4.4"
 global-hotkey = "=0.11.0"
+image = { version = "=0.25.10", default-features = false, features = ["bmp", "gif", "jpeg", "png", "tiff", "webp"] }
 lofty = "=0.26.0"
 portable-pty = "=0.9.0"
 rodio = { version = "=0.23.0", default-features = false, features = ["playback", "flac", "mp3", "mp4", "vorbis", "wav"] }

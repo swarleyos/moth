@@ -75,6 +75,7 @@ export type Permission =
   | "clipboard.write"
   | "files.list"
   | "audio.play"
+  | "images.convert"
   | "mouse.click"
   | "programs.open"
   | "shortcuts.global";

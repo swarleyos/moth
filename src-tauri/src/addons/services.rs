@@ -5,7 +5,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use super::{
@@ -13,7 +13,13 @@ use super::{
     manifest::{Manifest, Permission},
     session::Session,
 };
-use crate::core::{clipboard::Clipboard, config::write_atomic, mouse::Button, programs::Program};
+use crate::core::{
+    clipboard::Clipboard,
+    config::write_atomic,
+    images::{self, Format},
+    mouse::Button,
+    programs::Program,
+};
 
 const MAX_STORAGE_BYTES: usize = 1024 * 1024;
 const MAX_NOTICE_CHARS: usize = 300;
@@ -48,6 +54,16 @@ pub enum Request {
     SetVolume { volume: f32 },
     #[serde(rename = "audio.status")]
     AudioStatus {},
+    #[serde(rename = "images.convert")]
+    ConvertImage {
+        folder: String,
+        path: String,
+        /// The setting with the folder to save in. Next to the original without it.
+        #[serde(default)]
+        to: Option<String>,
+        format: Format,
+        quality: u8,
+    },
     #[serde(rename = "mouse.click")]
     Click {
         button: Button,
@@ -84,6 +100,15 @@ pub enum Effect {
     Notify(String),
 }
 
+#[derive(Serialize)]
+struct Converted {
+    /// Of the new file.
+    name: String,
+    /// The sizes of the original and the new file, in bytes.
+    before: Option<u64>,
+    after: Option<u64>,
+}
+
 impl Request {
     /// `None` means the request cannot touch anything outside the addon.
     fn permission(&self) -> Option<Permission> {
@@ -100,6 +125,7 @@ impl Request {
             | Self::Seek { .. }
             | Self::SetVolume { .. }
             | Self::AudioStatus {} => Some(Permission::PlayAudio),
+            Self::ConvertImage { .. } => Some(Permission::ConvertImages),
             Self::Click { .. } => Some(Permission::ClickMouse),
             Self::ListPrograms {} | Self::OpenProgram { .. } => Some(Permission::OpenPrograms),
             Self::OpenTab { .. }
@@ -225,6 +251,27 @@ pub fn perform(request: Value, services: &Services) -> Result<(Value, Option<Eff
             Ok((Value::Null, None))
         }
         Request::AudioStatus {} => answer(session.player().status()),
+        Request::ConvertImage {
+            folder,
+            path,
+            to,
+            format,
+            quality,
+        } => {
+            let source = files::find(&services.folder(&folder)?, &path)?;
+            let target = match to {
+                Some(key) => services.folder(&key)?,
+                None => source.parent().map(Path::to_path_buf).unwrap_or_default(),
+            };
+            let saved = images::convert(&source, &target, format, quality)?;
+            let size = |path: &Path| fs::metadata(path).map(|file| file.len()).ok();
+            let name = saved.file_name().unwrap_or_default();
+            answer(Converted {
+                name: name.to_string_lossy().into(),
+                before: size(&source),
+                after: size(&saved),
+            })
+        }
         Request::Click { button, double } => answer((services.click)(button, double)?),
         Request::ListPrograms {} => answer((services.programs.list)()?),
         Request::OpenProgram { id } => {
@@ -339,6 +386,7 @@ mod tests {
             ClipboardWrite,
             ListFiles,
             PlayAudio,
+            ConvertImages,
             ClickMouse,
             OpenPrograms,
             GlobalShortcuts,
@@ -358,6 +406,11 @@ mod tests {
                 PlayAudio,
             ),
             ("audio.status", json!({}), PlayAudio),
+            (
+                "images.convert",
+                json!({"folder": "music", "path": "a", "format": "png", "quality": 90}),
+                ConvertImages,
+            ),
             ("mouse.click", json!({"button": "left"}), ClickMouse),
             ("programs.list", json!({}), OpenPrograms),
             ("programs.open", json!({"id": "a"}), OpenPrograms),
@@ -398,6 +451,36 @@ mod tests {
         // Text settings are the addon's to fill in with a default.
         assert!(list("text").unwrap_err().contains("no folder setting"));
         assert!(list("C:/").unwrap_err().contains("no folder setting"));
+    }
+
+    #[test]
+    fn images_are_only_read_from_and_saved_in_chosen_folders() {
+        let temp = tempfile::tempdir().unwrap();
+        let folder = temp.path().join("chosen");
+        fs::create_dir_all(folder.join("inside")).unwrap();
+        for name in ["secret.png", "chosen/inside/a.png"] {
+            let image = image::RgbImage::new(2, 2);
+            image.save(temp.path().join(name)).unwrap();
+        }
+        let convert = |args: Value| {
+            let allowed = [Permission::ConvertImages];
+            ask(&folder, &allowed, "images.convert", args).map(|(value, _)| value)
+        };
+        let args = |path: &str, to: Value| json!({"folder": "music", "path": path, "to": to, "format": "jpg", "quality": 90});
+        let saved = convert(args("inside/a.png", Value::Null)).unwrap();
+        assert_eq!(saved["name"], "a.jpg");
+        assert!(folder.join("inside/a.jpg").is_file());
+        convert(args("inside/a.png", json!("music"))).unwrap();
+        assert!(folder.join("a.jpg").is_file());
+
+        assert!(convert(args("../secret.png", Value::Null)).is_err());
+        for to in ["text", "..", "C:/"] {
+            let error = convert(args("inside/a.png", json!(to))).unwrap_err();
+            assert!(error.contains("no folder setting"), "{to}: {error}");
+        }
+        let mut other = args("inside/a.png", Value::Null);
+        other["format"] = json!("../x");
+        assert!(convert(other).unwrap_err().contains("invalid"));
     }
 
     #[test]

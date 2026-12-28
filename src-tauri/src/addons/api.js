@@ -98,6 +98,10 @@
       status: () => call("audio.status"),
       onEnd: (run) => void (audioEnded = run),
     }),
+    images: Object.freeze({
+      convert: (folder, path, { format, quality = 85, to }) =>
+        call("images.convert", { folder, path, format, quality, to }),
+    }),
     mouse: Object.freeze({
       click: (button = "left", { double = false } = {}) => call("mouse.click", { button, double }),
     }),

@@ -10,6 +10,7 @@
 | `src-tauri/src/core/logging.rs` | Local log files, kept for 7 days |
 | `src-tauri/src/core/clipboard.rs` | Plain text on the system clipboard |
 | `src-tauri/src/core/audio.rs` | Plays one sound file at a time and reads its tags |
+| `src-tauri/src/core/images.rs` | Converts one image file at a time |
 | `src-tauri/src/core/mouse.rs` | Clicks, except on MOTH itself |
 | `src-tauri/src/core/download.rs` | Downloads one file with the system's `curl` |
 | `src-tauri/src/updates.rs` | Finds, checks and installs new versions, and signs them |
@@ -111,6 +112,7 @@ There is no network client, analytics or crash reporter in MOTH's code. Addons, 
 - **Official addons live in [a repository of their own](https://github.com/swarleyos/moth-addons)** and use only the documented API. MOTH does not include or name them. All it has is that repository's address and the project's public key, in `official.json`. What they needed was added as services that any addon can ask for.
 - **Files go by setting, not by path.** An addon names one of its `folder` settings, which only the user can fill in, and Rust checks that a file really is inside. A path from an addon would mean trusting it with the whole disk.
 - **MOTH plays sound and keeps time,** in `session.rs`, because the script has neither. Both end with the addon's process, and sound ends when its permission is taken away.
+- **MOTH converts images** in `images.rs`, so an addon gets neither their contents nor a way to write files of its own. It can only add images, in folders the user chose. Videos would need FFmpeg, a separate program of over 100 MB, and were left out.
 - **Clicks never land on MOTH.** Otherwise an addon could tick its own permissions. It also means that a clicking addon can always be stopped with the mouse.
 - **Shortcuts for other programs** are registered with the system only while an addon that may have them is on, and are given back while the user records a new shortcut.
 - **Clicking is Windows only.** On Linux it needs a different way for X11 and for each kind of Wayland desktop. Shortcuts for other programs use X11 there, so they will not work under Wayland.
@@ -135,7 +137,7 @@ Version 0.8.0 on the Windows 11 computer it was made on, with `node tests/perfor
 2. Tabs, panels, command palette, theme loading, keybind editor (done)
 3. Integrated terminal (done)
 4. Addon framework (done)
-5. First official addons (done): Launcher, Music and Autoclicker. Files was left out for now
+5. First official addons (done): Launcher, Music and Autoclicker, and later Converter. Files was left out for now
 6. Advanced customisation (done)
 7. Addon ecosystem (done): signing, a tool for authors and an optional directory. Statistics and ratings were left out
 8. Release preparation (done): installers, signed updates, a [security review](security.md) and measurements

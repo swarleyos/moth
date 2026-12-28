@@ -18,6 +18,7 @@ What MOTH protects, how, and where that ends. Reviewed for version 0.8.0.
 - **Commands.** Each one the window can call is declared and allowed by name. Names that become files are checked, and none of them can lead out of its folder.
 - **The page.** The content security policy allows no outside scripts, connections or frames. Nothing turns text into markup or code. Developer tools are not in the released program.
 - **Packages.** Zip files have limits on their size, and no file is written outside the addon's folder. Links in them are never followed.
+- **Images** (added in 0.9.0). They are read by libraries written in Rust, inside MOTH itself. Images over 512 MB in memory are refused, and a damaged one only gives an error. Copies go only in folders the user chose, and never replace a file.
 - **Downloads.** HTTPS only, also after a redirect, and only after a press of a button. They have limits on size and time, and send no cookies or names.
 - **Updates.** A list signed with another key, a changed installer and an older version are all refused. The smoke test tries the first two for real.
 - **Libraries.** `cargo audit` and `npm audit` know of no holes in them. One library is no longer maintained (`paste`) and one version was withdrawn by its author (`field-offset`). Tauri and the audio library bring them, and there is no newer choice yet.

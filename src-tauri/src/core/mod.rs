@@ -2,6 +2,7 @@ pub mod audio;
 pub mod clipboard;
 pub mod config;
 pub mod download;
+pub mod images;
 pub mod logging;
 pub mod mouse;
 pub mod names;

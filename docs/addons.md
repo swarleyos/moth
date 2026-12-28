@@ -123,6 +123,7 @@ Everything after `entry` is optional. MOTH refuses keys it does not know, so tha
 | `moth.audio.pause()`, `.resume()`, `.stop()`, `.seek(seconds)`, `.setVolume(0 to 1)` | `audio.play` |
 | `moth.audio.status()` returns `{ state, position }`, where `state` is `"playing"`, `"paused"` or `"stopped"` | `audio.play` |
 | `moth.audio.onEnd(run)` runs when a sound has played to its end | |
+| `moth.images.convert(folder, path, { format, quality, to })` returns `{ name, before, after }`: the new file's name, and both sizes in bytes | `images.convert` |
 | `moth.mouse.click(button, { double })` with `"left"`, `"right"` or `"middle"`. Returns `false`, without clicking, while the pointer is over MOTH | `mouse.click` |
 | `moth.programs.list()` returns `{ id, name }` for each installed program, by name. Windows only so far | `programs.open` |
 | `moth.programs.open(id)` opens one of them. Only right after the user pressed something | `programs.open` |
@@ -135,6 +136,12 @@ These return their result directly, not a promise. They throw an error if someth
 `folder` is the key of a `folder` setting, not a path, so an addon only reaches folders that the user chose. `files.list` also looks in the folders inside it, and returns paths such as `Album/song.mp3`. It leaves out hidden files and does not follow links. `complete` is `false` if there was too much to list (20,000 files).
 
 An addon plays one sound at a time: MP3, FLAC, Ogg Vorbis, WAV or M4A. It never gets the contents of a file.
+
+### Images
+
+`moth.images.convert` saves a copy of an image in another format: `"png"`, `"jpg"`, `"webp"`, `"gif"`, `"bmp"` or `"tiff"`. It reads the same formats. `quality` is from 1 to 100, for JPEG only, and 85 if you leave it out. `folder` and `path` are as for `files.list`. `to` is the key of another `folder` setting to save in. Without it, the copy goes next to the original.
+
+It never replaces a file: if the name is taken, the copy gets a number. Of an animation it takes the first picture. The addon waits until the image is done, so convert several from a timer, one each time, to keep the tab responsive.
 
 ### Timers
 
@@ -191,6 +198,7 @@ An addon that goes over a limit in time or requests is ended. The user can start
 | `clipboard.write` | 1 | Replace copied text |
 | `audio.play` | 1 | Play sound files from folders the user chose for it |
 | `files.list` | 2 | See the names of files in those folders |
+| `images.convert` | 2 | Convert images in those folders, and save the new files in them. It cannot change or replace a file |
 | `programs.open` | 2 | See which programs are installed, and open one right after the user has pressed something in the addon |
 | `shortcuts.global` | 2 | Have the shortcuts of commands with `"everywhere": true` work in other programs |
 | `mouse.click` | 3 | Click wherever the pointer is, except on MOTH. That can press any button in other programs |
@@ -199,10 +207,10 @@ Shortcuts that work everywhere need `Ctrl`, `Alt` or `Meta`, or must be a functi
 
 Programs come from the system's own list, and are opened by their `id` in it. An addon cannot open a file, add arguments or run a command.
 
-There is no permission for reading or changing files, the network or the terminal, because the API has nothing for them. A manifest that asks for an unknown permission is refused.
+There is no permission for reading or changing the contents of files, the network or the terminal, because the API has nothing for them. A manifest that asks for an unknown permission is refused.
 
 Replacing an addon with another package turns it off and takes its permissions away, because anyone can make a package with the same ID. If both are signed with the same key, it stays on and keeps those it still asks for.
 
 ## Compatibility
 
-Addons written for API 1 keep working in every version of MOTH that has API 1. New calls and manifest keys may be added to it, and an addon that uses them sets `minimum_moth_version`. MOTH 0.2.0 added timers, files, sound, clicking, shortcuts for other programs, `folder` settings and `choice` blocks. MOTH 0.3.0 added `slider` and `columns` blocks, menus and `current` items in lists, and `focus`. MOTH 0.4.0 added programs and `search` blocks, and `moth.tabs.open` brings MOTH's window to the front. MOTH 0.6.0 added bars, and `live` for sliders. A change that would break addons gets a new API version.
+Addons written for API 1 keep working in every version of MOTH that has API 1. New calls and manifest keys may be added to it, and an addon that uses them sets `minimum_moth_version`. MOTH 0.2.0 added timers, files, sound, clicking, shortcuts for other programs, `folder` settings and `choice` blocks. MOTH 0.3.0 added `slider` and `columns` blocks, menus and `current` items in lists, and `focus`. MOTH 0.4.0 added programs and `search` blocks, and `moth.tabs.open` brings MOTH's window to the front. MOTH 0.6.0 added bars, and `live` for sliders. MOTH 0.9.0 added converting images. A change that would break addons gets a new API version.

@@ -8,9 +8,9 @@ import { join } from "node:path";
 
 import { OFFICIAL_ADDONS } from "./official-addons.mjs";
 
-const ALL = ["foundation", "workspace", "keybinds", "terminal", "addons", "git", "directory", "updates", "published", "official", "launcher", "customize"];
+const ALL = ["foundation", "workspace", "keybinds", "terminal", "addons", "git", "directory", "updates", "published", "official", "launcher", "converter", "customize"];
 /** These test the official addons, which are in a repository of their own. */
-const NEED_ADDONS = ["published", "official", "launcher"];
+const NEED_ADDONS = ["published", "official", "launcher", "converter"];
 const haveAddons = existsSync(join(OFFICIAL_ADDONS, "directory.json"));
 const GROUPS = ALL.filter((group) => haveAddons || !NEED_ADDONS.includes(group));
 const AT_ONCE = Math.max(2, Math.floor(availableParallelism() * 0.6));

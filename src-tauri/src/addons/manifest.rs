@@ -54,6 +54,8 @@ pub enum Permission {
     ListFiles,
     #[serde(rename = "audio.play")]
     PlayAudio,
+    #[serde(rename = "images.convert")]
+    ConvertImages,
     #[serde(rename = "mouse.click")]
     ClickMouse,
     #[serde(rename = "programs.open")]
