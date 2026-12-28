@@ -10,9 +10,10 @@ import { OFFICIAL_ADDONS } from "./official-addons.mjs";
 
 const ALL = ["foundation", "workspace", "keybinds", "terminal", "addons", "git", "directory", "updates", "published", "official", "launcher", "converter", "customize"];
 /** These test the official addons, which are in a repository of their own. */
-const NEED_ADDONS = ["published", "official", "launcher", "converter"];
-const haveAddons = existsSync(join(OFFICIAL_ADDONS, "directory.json"));
-const GROUPS = ALL.filter((group) => haveAddons || !NEED_ADDONS.includes(group));
+const NEED_ADDONS = { published: "directory.json", official: "music", launcher: "launcher", converter: "converter" };
+/** Addons are published after the MOTH they need, so a new one can be missing there. */
+const SKIPPED = ALL.filter((group) => NEED_ADDONS[group] && !existsSync(join(OFFICIAL_ADDONS, NEED_ADDONS[group])));
+const GROUPS = ALL.filter((group) => !SKIPPED.includes(group));
 const AT_ONCE = Math.max(2, Math.floor(availableParallelism() * 0.6));
 
 const run = (group) =>
@@ -35,6 +36,6 @@ async function work() {
 }
 await Promise.all(Array.from({ length: AT_ONCE }, work));
 const failed = GROUPS.filter((_, i) => codes[i] !== 0);
-if (!haveAddons) console.log(`Skipped, because there are no addons in ${OFFICIAL_ADDONS}: ${NEED_ADDONS.join(", ")}`);
+if (SKIPPED.length) console.log(`Skipped, because their addons are not in ${OFFICIAL_ADDONS}: ${SKIPPED.join(", ")}`);
 console.log(failed.length ? `Failed: ${failed.join(", ")}` : "All passed");
 process.exitCode = failed.length ? 1 : 0;

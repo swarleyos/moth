@@ -39,7 +39,7 @@ npm run test:smoke                                 # drives the built app; Windo
 
 Run `npm run app:build` before the smoke test. It runs up to twelve copies of MOTH at once in temporary folders, so your own configuration is not touched. Add `-- --shots <folder>` to save screenshots, or `-- --clipboard` to test copy and paste too, which uses your real clipboard. `-- --input` tests the autoclicker with real clicks and key presses: it waits until nobody is using the computer, then covers every screen for a few seconds.
 
-The groups for the official addons need the [moth-addons](https://github.com/swarleyos/moth-addons) repository next to this one, or its path in `MOTH_ADDONS`. Without it they are skipped, and the run says so.
+The groups for the official addons need the [moth-addons](https://github.com/swarleyos/moth-addons) repository next to this one, or its path in `MOTH_ADDONS`. Without it, or without one of the addons, their groups are skipped, and the run says so.
 
 `node tests/performance.mjs` measures size, start, memory and terminal speed. `tests/install` has the tests of the installers, which run on GitHub's computers because they really install MOTH.
 

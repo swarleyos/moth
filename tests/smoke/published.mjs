@@ -16,6 +16,7 @@ const tool = (...args) => execFileSync(join(folder, "examples", "moth-addon.exe"
 
 await main(async () => {
   const root = join(home, "source");
+  const ids = readdirSync(OFFICIAL_ADDONS).filter((name) => existsSync(join(OFFICIAL_ADDONS, name, "addon.json"))).sort();
   const key = join(home, "official.key");
   const other = join(home, "other.key");
   const { asked, server, address } = await serve(home);
@@ -36,7 +37,7 @@ await main(async () => {
       const report = publish(key);
       assert.ok(!report.includes("-text"), "git would change the files");
       const list = JSON.parse(readFileSync(join(root, "directory.json"), "utf8"));
-      assert.deepEqual(list.addons.map(({ id }) => id), ["autoclicker", "converter", "launcher", "music"]);
+      assert.deepEqual(list.addons.map(({ id }) => id), ids);
       assert.ok(list.addons.every((addon) => addon.key === publicKey));
       writeFileSync(join(home, "official.json"), JSON.stringify({ address: repository, keys: [publicKey] }));
     });
@@ -64,7 +65,7 @@ await main(async () => {
     });
     await test("gets the list on request, and installs from it, turned off and marked official", async () => {
       await activate("Get the list");
-      await holds("four addons", `${section}.querySelectorAll("[data-listing]").length === 4`);
+      await holds("every addon", `${section}.querySelectorAll("[data-listing]").length === ${ids.length}`);
       await moth.shot("official-list");
       await moth.evaluate(`document.querySelector('[data-listing="music"]').focus()`);
       await press("Enter");

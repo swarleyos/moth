@@ -13,6 +13,7 @@ GitHub builds and tests the installers. You sign them on your own computer, so t
 
    This writes `update.json` into the folder.
 5. Add `update.json` to the draft, then publish it. Without this file, MOTH says that no version has been published.
+6. If official addons need this version, [publish them](publishing.md#official-addons) now, and not before. Until then, the tests on GitHub skip those that are new.
 
 ## Where MOTH looks
 

@@ -121,15 +121,15 @@ There is no network client, analytics or crash reporter in MOTH's code. Addons, 
 
 ## Measurements
 
-Version 0.8.0 on the Windows 11 computer it was made on, with `node tests/performance.mjs`:
+Version 0.9.0 on the Windows 11 computer it was made on, with `node tests/performance.mjs`:
 
 | | |
 |---|---|
-| Installer, program | 4.1 MB, 17 MB |
-| Start, until something shows | 0.6 s, and 1.2 s the very first time |
-| Memory, with everything WebView2 starts | 79 MB |
-| Processor while idle | 0.5 % of one core |
-| Terminal | 200,000 lines in 6 to 7 s, while the window never stops reacting for longer than 10 ms |
+| Installer, program | 4.6 MB, 19 MB |
+| Start, until something shows | 0.5 s |
+| Memory, with everything WebView2 starts | 77 MB |
+| Processor while idle | 0.1 % of one core |
+| Terminal | 200,000 lines in 6 s, while the window never stops reacting for longer than 10 ms |
 
 ## Roadmap
 
