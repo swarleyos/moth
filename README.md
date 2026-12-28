@@ -6,7 +6,7 @@ A modular, keyboard-first desktop environment with a terminal-inspired interface
 
 ## Install
 
-The installers are built by [GitHub](.github/workflows/ci.yml) or with `npm run app:bundle`.
+Download the installer for your system from [Releases](https://github.com/swarleyos/moth/releases).
 
 | System | File | |
 |---|---|---|
