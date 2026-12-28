@@ -1,8 +1,8 @@
 # MOTH
 
-A modular, keyboard-first desktop environment with a terminal-inspired interface. Local-first: no accounts, no telemetry.
+A modular, keyboard-first desktop app with a terminal-inspired interface. Local-first: no accounts, no telemetry.
 
-**Status:** all eight phases are done: tabs, dockable panels, workspaces, profiles, command palette, themes with an editor, a keybind editor, an integrated terminal and sandboxed addons, with a launcher, a music player and an autoclicker as the first [official ones](https://github.com/swarleyos/moth-addons). MOTH does not include them: they are installed separately. Addons can also be installed from git or an optional directory, and signed by their authors. See the [roadmap](docs/architecture.md#roadmap).
+It has tabs, dockable panels, workspaces, profiles, a command palette, an integrated terminal, and editors for themes and keybinds. Sandboxed addons can add more. MOTH comes without any: a launcher, a music player and an autoclicker are among the [official addons](https://github.com/swarleyos/moth-addons), which you install from inside MOTH. Anyone can make and share others.
 
 ## Install
 

@@ -1,7 +1,7 @@
 [package]
 name = "moth"
 version = "0.8.0"
-description = "A modular, keyboard-first desktop environment"
+description = "A modular, keyboard-first desktop app"
 edition = "2024"
 rust-version = "1.92"
 default-run = "moth"
